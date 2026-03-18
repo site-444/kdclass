@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KD Class – Coaching Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: #0a0a0a; color: #eee; font-family: 'Rajdhani', sans-serif; }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: #FF6B00; border-radius: 2px; }
+
+    @keyframes flicker {
+      0%,94%,96%,100% { opacity: 1; } 95% { opacity: 0.6; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(255,107,0,.4); }
+      50%      { box-shadow: 0 0 0 12px rgba(255,107,0,0); }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+      background: rgba(10,10,10,.96); backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1a1a1a;
+    }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { display: flex; align-items: center; gap: 2px; cursor: pointer; text-decoration: none; }
+    .logo-kd   { font-family: 'Bebas Neue', cursive; font-size: 28px; color: #FF6B00; letter-spacing: 2px; }
+    .logo-cls  { font-family: 'Bebas Neue', cursive; font-size: 28px; color: #eee;    letter-spacing: 2px; }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-links a {
+      color: #888; font-family: 'Space Mono', monospace; font-size: 10px;
+      letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+      padding: 7px 14px; border: 1px solid transparent; border-radius: 2px;
+      transition: all .2s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: #FF6B00; border-color: #FF6B00; background: rgba(255,107,0,.06);
+    }
+    .hamburger {
+      display: none; background: none; border: 1px solid #333;
+      color: #eee; padding: 6px 12px; cursor: pointer;
+      font-size: 18px; border-radius: 2px;
+    }
+    .mobile-menu {
+      display: none; flex-direction: column; gap: 6px;
+      padding: 14px 24px; border-top: 1px solid #1a1a1a;
+    }
+    .mobile-menu a {
+      color: #888; font-family: 'Space Mono', monospace; font-size: 10px;
+      letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+      padding: 8px 14px; border: 1px solid transparent; border-radius: 2px;
+      transition: all .2s;
+    }
+    .mobile-menu a:hover { color: #FF6B00; border-color: #FF6B00; }
+
+    /* ── HERO ── */
+    #home {
+      min-height: 100vh; display: flex; align-items: center;
+      position: relative; overflow: hidden; padding-top: 80px;
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,107,0,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,107,0,.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-glow {
+      position: absolute; top: 15%; left: 55%;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(255,107,0,.09) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-content {
+      max-width: 1200px; margin: 0 auto;
+      padding: 80px 24px; position: relative; z-index: 1;
+      animation: slideUp .7s ease both;
+    }
+    .hero-badge {
+      font-family: 'Space Mono', monospace; font-size: 10px;
+      color: #FF6B00; letter-spacing: 4px; margin-bottom: 20px;
+      animation: flicker 5s infinite;
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(80px, 16vw, 160px);
+      line-height: .92; letter-spacing: -2px; color: #eee;
+    }
+    .hero-title span { color: #FF6B00; }
+    .hero-tagline {
+      font-size: clamp(18px, 2.8vw, 26px); font-weight: 600;
+      color: #777; margin-top: 20px; line-height: 1.4;
+    }
+    .hero-tagline span { color: #FF6B00; }
+    .hero-desc { font-size: 15px; color: #4a4a4a; margin-top: 14px; max-width: 460px; line-height: 1.7; }
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+    .btn-primary {
+      background: #FF6B00; color: #000; border: none;
+      padding: 13px 34px; font-family: 'Bebas Neue', cursive;
+      font-size: 18px; letter-spacing: 2px; cursor: pointer;
+      border-radius: 2px; text-decoration: none; display: inline-block;
+      animation: pulse 2.2s infinite; transition: background .2s, transform .2s;
+    }
+    .btn-primary:hover { background: #FF8C00; transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent; color: #777; border: 1px solid #2a2a2a;
+      padding: 13px 34px; font-family: 'Bebas Neue', cursive;
+      font-size: 18px; letter-spacing: 2px; cursor: pointer;
+      border-radius: 2px; text-decoration: none; display: inline-block;
+      transition: all .2s;
+    }
+    .btn-outline:hover { border-color: #FF6B00; color: #FF6B00; }
+    .stats { display: flex; gap: 36px; flex-wrap: wrap; margin-top: 44px; padding-top: 28px; border-top: 1px solid #181818; }
+    .stat-num { font-family: 'Bebas Neue', cursive; font-size: 38px; color: #FF6B00; line-height: 1; }
+    .stat-lbl { font-family: 'Space Mono', monospace; font-size: 9px; color: #444; letter-spacing: 2px; margin-top: 3px; }
+
+    /* ── SECTIONS ── */
+    section { padding: 80px 0; }
+    section:nth-child(even) { background: #0d0d0d; }
+    .sec-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .sec-label { font-family: 'Space Mono', monospace; font-size: 10px; color: #FF6B00; letter-spacing: 4px; margin-bottom: 10px; }
+    .sec-title { font-family: 'Bebas Neue', cursive; font-size: clamp(36px, 6vw, 54px); color: #eee; margin-bottom: 10px; }
+    .sec-title span { color: #FF6B00; }
+    .sec-sub { font-size: 15px; color: #4a4a4a; margin-bottom: 40px; }
+
+    /* ── BATCHES ── */
+    .batch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+    .batch-card {
+      background: #111; border: 1px solid #1e1e1e;
+      padding: 26px; border-radius: 4px;
+      transition: border-color .3s, transform .3s;
+      position: relative; overflow: hidden;
+    }
+    .batch-card::before {
+      content: ''; position: absolute; left: 0; top: 0;
+      width: 3px; height: 100%; background: #FF6B00;
+      transform: scaleY(0); transform-origin: bottom; transition: transform .3s;
+    }
+    .batch-card:hover { border-color: #FF6B00; transform: translateY(-4px); }
+    .batch-card:hover::before { transform: scaleY(1); }
+    .batch-class { font-family: 'Bebas Neue', cursive; font-size: 44px; color: #FF6B00; line-height: 1; }
+    .batch-subjects { margin: 12px 0 16px; }
+    .tag {
+      display: inline-block; background: rgba(255,107,0,.08);
+      border: 1px solid rgba(255,107,0,.25); color: #FF6B00;
+      padding: 2px 9px; font-size: 10px; font-family: 'Space Mono', monospace;
+      border-radius: 2px; margin: 3px 3px 3px 0;
+    }
+    .batch-times { border-top: 1px solid #1a1a1a; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .time-row { display: flex; gap: 10px; align-items: center; }
+    .time-icon { font-family: 'Space Mono', monospace; font-size: 9px; color: #FF6B00; min-width: 70px; letter-spacing: 1px; }
+    .time-val  { font-size: 14px; color: #bbb; }
+
+    /* ── RESULTS ── */
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+    .result-card {
+      background: #111; border: 1px solid #1a1a1a;
+      padding: 18px; border-radius: 4px;
+      display: flex; align-items: center; gap: 14px;
+      transition: border-color .2s, background .2s;
+    }
+    .result-card:hover { border-color: #FF6B00; background: #141414; }
+    .rank-badge {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', cursive; font-size: 17px; flex-shrink: 0;
+    }
+    .rank-1 { background: rgba(255,215,0,.08); border: 1px solid #FFD700; color: #FFD700; }
+    .rank-2 { background: rgba(192,192,192,.08); border: 1px solid #C0C0C0; color: #C0C0C0; }
+    .rank-3 { background: rgba(205,127,50,.08); border: 1px solid #CD7F32; color: #CD7F32; }
+    .result-name { font-weight: 700; color: #eee; font-size: 15px; }
+    .result-meta { font-family: 'Space Mono', monospace; font-size: 9px; color: #444; margin-top: 3px; }
+    .result-score { font-family: 'Bebas Neue', cursive; font-size: 32px; color: #FF6B00; line-height: 1; text-align: right; }
+    .result-score-lbl { font-family: 'Space Mono', monospace; font-size: 9px; color: #333; }
+    .quote-box {
+      margin-top: 36px; padding: 24px; background: #111;
+      border: 1px solid #1a1a1a; border-radius: 4px; text-align: center;
+    }
+    .quote-label { font-family: 'Space Mono', monospace; font-size: 9px; color: #444; letter-spacing: 2px; margin-bottom: 10px; }
+    .quote-text  { font-size: 17px; color: #888; font-style: italic; }
+    .quote-by    { font-family: 'Space Mono', monospace; font-size: 10px; color: #FF6B00; margin-top: 10px; }
+
+    /* ── FEES ── */
+    .fee-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+    .fee-card {
+      background: #111; border: 1px solid #1e1e1e;
+      padding: 30px 22px; border-radius: 4px; text-align: center;
+      transition: border-color .3s, transform .3s, box-shadow .3s;
+    }
+    .fee-card:hover { border-color: #FF6B00; transform: translateY(-6px); box-shadow: 0 20px 40px rgba(255,107,0,.08); }
+    .fee-class { font-family: 'Bebas Neue', cursive; font-size: 54px; color: #FF6B00; line-height: 1; }
+    .fee-cls-lbl { font-family: 'Space Mono', monospace; font-size: 9px; color: #444; letter-spacing: 2px; margin-bottom: 22px; }
+    .fee-divider { border: none; border-top: 1px solid #1a1a1a; margin-bottom: 18px; }
+    .fee-row { margin-bottom: 14px; }
+    .fee-row-lbl { font-family: 'Space Mono', monospace; font-size: 9px; color: #444; letter-spacing: 1px; }
+    .fee-row-amt { font-family: 'Bebas Neue', cursive; font-size: 28px; color: #eee; }
+    .fee-row-amt.highlight { color: #FF6B00; }
+    .fee-save { font-family: 'Space Mono', monospace; font-size: 9px; color: #2a9a2a; }
+    .fee-note {
+      margin-top: 22px; padding: 14px 18px; background: #0d0d0d;
+      border: 1px solid #181818; border-radius: 4px;
+      font-family: 'Space Mono', monospace; font-size: 10px; color: #444; line-height: 2;
+    }
+
+    /* ── CONTACT ── */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .contact-info-item { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 20px; }
+    .contact-icon { font-size: 20px; margin-top: 2px; }
+    .contact-item-lbl { font-family: 'Space Mono', monospace; font-size: 9px; color: #FF6B00; letter-spacing: 2px; margin-bottom: 4px; }
+    .contact-item-val { font-size: 15px; color: #bbb; }
+    .why-box { padding: 20px; background: #0d0d0d; border: 1px solid #181818; border-radius: 4px; margin-top: 24px; }
+    .why-label { font-family: 'Space Mono', monospace; font-size: 9px; color: #FF6B00; letter-spacing: 2px; margin-bottom: 12px; }
+    .why-item { display: flex; gap: 8px; font-size: 14px; color: #666; margin-bottom: 8px; }
+    .why-arrow { color: #FF6B00; }
+    .form-box {
+      background: #111; border: 1px solid #1a1a1a;
+      padding: 30px; border-radius: 4px;
+    }
+    .form-label { font-family: 'Space Mono', monospace; font-size: 9px; color: #FF6B00; letter-spacing: 2px; margin-bottom: 22px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; background: #0f0f0f; border: 1px solid #1e1e1e;
+      color: #eee; padding: 13px 15px; font-family: 'Rajdhani', sans-serif;
+      font-size: 15px; border-radius: 2px; outline: none;
+      transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #FF6B00; }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: #333; }
+    .form-group select option { background: #111; }
+    .form-group textarea { resize: vertical; }
+    .submit-btn {
+      width: 100%; background: #FF6B00; color: #000; border: none;
+      padding: 14px; font-family: 'Bebas Neue', cursive;
+      font-size: 18px; letter-spacing: 2px; cursor: pointer;
+      border-radius: 2px; transition: background .2s;
+      margin-top: 4px;
+    }
+    .submit-btn:hover { background: #FF8C00; }
+    .success-msg {
+      background: rgba(0,200,0,.08); border: 1px solid #2a7a2a;
+      color: #2a9a2a; padding: 11px 14px; border-radius: 2px;
+      font-family: 'Space Mono', monospace; font-size: 11px;
+      margin-bottom: 16px; display: none;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid #141414; padding: 22px 0;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .footer-copy { font-family: 'Space Mono', monospace; font-size: 10px; color: #2a2a2a; text-align: center; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: block; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 80px; }
+    }
+    @media (max-width: 480px) {
+      .stats { gap: 22px; }
+      .hero-title { font-size: 64px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a class="logo" href="#home">
+      <span class="logo-kd">KD</span>
+      <span class="logo-cls">CLASS</span>
+    </a>
+    <div class="nav-links">
+      <a href="#home"    class="active">Home</a>
+      <a href="#batches">Batches</a>
+      <a href="#results">Results</a>
+      <a href="#fees">Fees</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <button class="hamburger" onclick="toggleMenu()" id="ham">☰</button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#home"    onclick="closeMenu()">Home</a>
+    <a href="#batches" onclick="closeMenu()">Batches</a>
+    <a href="#results" onclick="closeMenu()">Results</a>
+    <a href="#fees"    onclick="closeMenu()">Fees</a>
+    <a href="#contact" onclick="closeMenu()">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge">◆ CLASSES 9TH TO 12TH &nbsp;◆&nbsp; EST. 2018 ◆</div>
+    <h1 class="hero-title">KD<br/><span>CLASS</span></h1>
+    <p class="hero-tagline">Padhai mein<br/><span>koi compromise nahi.</span></p>
+    <p class="hero-desc">Results-driven coaching for 9th–12th students. Real teachers. Real results. Aapka future hamare saath.</p>
+    <div class="hero-btns">
+      <a href="#batches" class="btn-primary">Batches Dekho</a>
+      <a href="#contact" class="btn-outline">Enquire Now</a>
+    </div>
+    <div class="stats">
+      <div><div class="stat-num">500+</div><div class="stat-lbl">STUDENTS</div></div>
+      <div><div class="stat-num">95%</div><div class="stat-lbl">PASS RATE</div></div>
+      <div><div class="stat-num">6+</div><div class="stat-lbl">YEARS</div></div>
+      <div><div class="stat-num">4</div><div class="stat-lbl">CLASSES</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BATCHES -->
+<section id="batches">
+  <div class="sec-inner">
+    <div class="sec-label">◆ BATCH SCHEDULE</div>
+    <h2 class="sec-title">Our <span>Batches</span></h2>
+    <p class="sec-sub">9th se 12th tak — subah aur shaam dono slots available hain</p>
+    <div class="batch-grid">
+
+      <div class="batch-card">
+        <div class="batch-class">📘 9TH</div>
+        <div class="batch-subjects">
+          <span class="tag">Mathematics</span><span class="tag">Science</span>
+          <span class="tag">English</span><span class="tag">Social Sci.</span>
+        </div>
+        <div class="batch-times">
+          <div class="time-row"><span class="time-icon">☀ MORNING</span><span class="time-val">7:00 AM – 8:30 AM</span></div>
+          <div class="time-row"><span class="time-icon">◑ EVENING</span><span class="time-val">5:00 PM – 6:30 PM</span></div>
+          <div class="time-row"><span class="time-icon">📅 DAYS</span><span class="time-val" style="color:#555">Mon – Sat</span></div>
+        </div>
+      </div>
+
+      <div class="batch-card">
+        <div class="batch-class">📗 10TH</div>
+        <div class="batch-subjects">
+          <span class="tag">Mathematics</span><span class="tag">Science</span>
+          <span class="tag">English</span><span class="tag">Social Sci.</span>
+        </div>
+        <div class="batch-times">
+          <div class="time-row"><span class="time-icon">☀ MORNING</span><span class="time-val">8:30 AM – 10:00 AM</span></div>
+          <div class="time-row"><span class="time-icon">◑ EVENING</span><span class="time-val">6:30 PM – 8:00 PM</span></div>
+          <div class="time-row"><span class="time-icon">📅 DAYS</span><span class="time-val" style="color:#555">Mon – Sat</span></div>
+        </div>
+      </div>
+
+      <div class="batch-card">
+        <div class="batch-class">📙 11TH</div>
+        <div class="batch-subjects">
+          <span class="tag">Physics</span><span class="tag">Chemistry</span>
+          <span class="tag">Maths</span><span class="tag">Biology</span>
+        </div>
+        <div class="batch-times">
+          <div class="time-row"><span class="time-icon">☀ MORNING</span><span class="time-val">10:00 AM – 12:00 PM</span></div>
+          <div class="time-row"><span class="time-icon">◑ EVENING</span><span class="time-val">4:00 PM – 6:00 PM</span></div>
+          <div class="time-row"><span class="time-icon">📅 DAYS</span><span class="time-val" style="color:#555">Mon – Sat</span></div>
+        </div>
+      </div>
+
+      <div class="batch-card">
+        <div class="batch-class">📕 12TH</div>
+        <div class="batch-subjects">
+          <span class="tag">Physics</span><span class="tag">Chemistry</span>
+          <span class="tag">Maths</span><span class="tag">Biology</span>
+        </div>
+        <div class="batch-times">
+          <div class="time-row"><span class="time-icon">☀ MORNING</span><span class="time-val">6:00 AM – 8:00 AM</span></div>
+          <div class="time-row"><span class="time-icon">◑ EVENING</span><span class="time-val">7:00 PM – 9:00 PM</span></div>
+          <div class="time-row"><span class="time-icon">📅 DAYS</span><span class="time-val" style="color:#555">Mon – Sat</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results">
+  <div class="sec-inner">
+    <div class="sec-label">◆ HALL OF FAME</div>
+    <h2 class="sec-title">Test <span>Results</span></h2>
+    <p class="sec-sub">Hamare students ki mehnat ka result — proud moments! 🏆</p>
+    <div class="results-grid">
+
+      <div class="result-card">
+        <div class="rank-badge rank-1">#1</div>
+        <div style="flex:1">
+          <div class="result-name">Aarav Sharma</div>
+          <div class="result-meta">CLASS 10TH · MATHEMATICS</div>
+        </div>
+        <div><div class="result-score">98%</div><div class="result-score-lbl">SCORE</div></div>
+      </div>
+
+      <div class="result-card">
+        <div class="rank-badge rank-2">#2</div>
+        <div style="flex:1">
+          <div class="result-name">Priya Verma</div>
+          <div class="result-meta">CLASS 12TH · PHYSICS</div>
+        </div>
+        <div><div class="result-score">95%</div><div class="result-score-lbl">SCORE</div></div>
+      </div>
+
+      <div class="result-card">
+        <div class="rank-badge rank-1">#1</div>
+        <div style="flex:1">
+          <div class="result-name">Rohit Kumar</div>
+          <div class="result-meta">CLASS 9TH · SCIENCE</div>
+        </div>
+        <div><div class="result-score">97%</div><div class="result-score-lbl">SCORE</div></div>
+      </div>
+
+      <div class="result-card">
+        <div class="rank-badge rank-3">#3</div>
+        <div style="flex:1">
+          <div class="result-name">Sneha Patel</div>
+          <div class="result-meta">CLASS 11TH · CHEMISTRY</div>
+        </div>
+        <div><div class="result-score">93%</div><div class="result-score-lbl">SCORE</div></div>
+      </div>
+
+      <div class="result-card">
+        <div class="rank-badge rank-2">#2</div>
+        <div style="flex:1">
+          <div class="result-name">Harsh Gupta</div>
+          <div class="result-meta">CLASS 10TH · SCIENCE</div>
+        </div>
+        <div><div class="result-score">96%</div><div class="result-score-lbl">SCORE</div></div>
+      </div>
+
+      <div class="result-card">
+        <div class="rank-badge rank-1">#1</div>
+        <div style="flex:1">
+          <div class="result-name">Neha Singh</div>
+          <div class="result-meta">CLASS 12TH · MATHEMATICS</div>
+        </div>
+        <div><div class="result-score">99%</div><div class="result-score-lbl">SCORE</div></div>
+      </div>
+
+    </div>
+    <div class="quote-box">
+      <div class="quote-label">TOPPER SPEAKS</div>
+      <div class="quote-text">"KD Class ne meri padhai ko ek sahi direction diya. Teachers bahut patient aur helpful hain."</div>
+      <div class="quote-by">— Neha Singh, Class 12th, 99% in Maths</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEES -->
+<section id="fees">
+  <div class="sec-inner">
+    <div class="sec-label">◆ FEE STRUCTURE</div>
+    <h2 class="sec-title">Fee <span>Structure</span></h2>
+    <p class="sec-sub">Transparent pricing — koi hidden charges nahi, bilkul seedha</p>
+    <div class="fee-grid">
+
+      <div class="fee-card">
+        <div class="fee-class">9TH</div>
+        <div class="fee-cls-lbl">CLASS</div>
+        <hr class="fee-divider"/>
+        <div class="fee-row"><div class="fee-row-lbl">MONTHLY</div><div class="fee-row-amt">₹1,200</div></div>
+        <div class="fee-row"><div class="fee-row-lbl">QUARTERLY</div><div class="fee-row-amt">₹3,200</div><div class="fee-save">SAVE 10%</div></div>
+        <div class="fee-row"><div class="fee-row-lbl">ANNUAL</div><div class="fee-row-amt highlight">₹11,000</div><div class="fee-save">BEST VALUE</div></div>
+        <a href="#contact" class="btn-primary" style="margin-top:20px; display:block; text-align:center; animation:none;">Enroll Now</a>
+      </div>
+
+      <div class="fee-card">
+        <div class="fee-class">10TH</div>
+        <div class="fee-cls-lbl">CLASS</div>
+        <hr class="fee-divider"/>
+        <div class="fee-row"><div class="fee-row-lbl">MONTHLY</div><div class="fee-row-amt">₹1,400</div></div>
+        <div class="fee-row"><div class="fee-row-lbl">QUARTERLY</div><div class="fee-row-amt">₹3,800</div><div class="fee-save">SAVE 10%</div></div>
+        <div class="fee-row"><div class="fee-row-lbl">ANNUAL</div><div class="fee-row-amt highlight">₹13,000</div><div class="fee-save">BEST VALUE</div></div>
+        <a href="#contact" class="btn-primary" style="margin-top:20px; display:block; text-align:center; animation:none;">Enroll Now</a>
+      </div>
+
+      <div class="fee-card">
+        <div class="fee-class">11TH</div>
+        <div class="fee-cls-lbl">CLASS</div>
+        <hr class="fee-divider"/>
+        <div class="fee-row"><div class="fee-row-lbl">MONTHLY</div><div class="fee-row-amt">₹1,800</div></div>
+        <div class="fee-row"><div class="fee-row-lbl">QUARTERLY</div><div class="fee-row-amt">₹5,000</div><div class="fee-save">SAVE 10%</div></div>
+        <div class="fee-row"><div class="fee-row-lbl">ANNUAL</div><div class="fee-row-amt highlight">₹17,000</div><div class="fee-save">BEST VALUE</div></div>
+        <a href="#contact" class="btn-primary" style="margin-top:20px; display:block; text-align:center; animation:none;">Enroll Now</a>
+      </div>
+
+      <div class="fee-card">
+        <div class="fee-class">12TH</div>
+        <div class="fee-cls-lbl">CLASS</div>
+        <hr class="fee-divider"/>
+        <div class="fee-row"><div class="fee-row-lbl">MONTHLY</div><div class="fee-row-amt">₹2,000</div></div>
+        <div class="fee-row"><div class="fee-row-lbl">QUARTERLY</div><div class="fee-row-amt">₹5,500</div><div class="fee-save">SAVE 10%</div></div>
+        <div class="fee-row"><div class="fee-row-lbl">ANNUAL</div><div class="fee-row-amt highlight">₹19,000</div><div class="fee-save">BEST VALUE</div></div>
+        <a href="#contact" class="btn-primary" style="margin-top:20px; display:block; text-align:center; animation:none;">Enroll Now</a>
+      </div>
+
+    </div>
+    <div class="fee-note">
+      ✦ Registration fee: ₹200 (one-time) &nbsp;|&nbsp;
+      ✦ Study material included &nbsp;|&nbsp;
+      ✦ Monthly test: Free &nbsp;|&nbsp;
+      ✦ Merit students ke liye concession available
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="sec-inner">
+    <div class="sec-label">◆ GET IN TOUCH</div>
+    <h2 class="sec-title">Contact <span>Us</span></h2>
+    <p class="sec-sub">Admission ya kisi bhi sawaal ke liye seedha contact karo</p>
+    <div class="contact-grid">
+
+      <div>
+        <div class="contact-info-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-item-lbl">ADDRESS</div>
+            <div class="contact-item-val">Near Main Market, Your City, State – 000000</div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-item-lbl">PHONE</div>
+            <div class="contact-item-val">+91 98765 43210</div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">⏰</div>
+          <div>
+            <div class="contact-item-lbl">OFFICE HOURS</div>
+            <div class="contact-item-val">Mon–Sat: 9 AM – 9 PM</div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">✉</div>
+          <div>
+            <div class="contact-item-lbl">EMAIL</div>
+            <div class="contact-item-val">kdclass@email.com</div>
+          </div>
+        </div>
+        <div class="why-box">
+          <div class="why-label">◆ WHY KD CLASS?</div>
+          <div class="why-item"><span class="why-arrow">→</span> Experienced & dedicated teachers</div>
+          <div class="why-item"><span class="why-arrow">→</span> Regular tests aur detailed feedback</div>
+          <div class="why-item"><span class="why-arrow">→</span> Small batch = zyada attention</div>
+          <div class="why-item"><span class="why-arrow">→</span> Affordable fees, quality education</div>
+          <div class="why-item"><span class="why-arrow">→</span> Proven results har saal</div>
+        </div>
+      </div>
+
+      <div class="form-box">
+        <div class="form-label">◆ SEND ENQUIRY</div>
+        <div class="success-msg" id="successMsg">✓ Message bhej diya! Hum jaldi contact karenge.</div>
+        <div class="form-group">
+          <input type="text" id="fname" placeholder="Aapka naam *" />
+        </div>
+        <div class="form-group">
+          <input type="tel" id="fphone" placeholder="Phone number *" />
+        </div>
+        <div class="form-group">
+          <select id="fclass">
+            <option value="">Class select karo</option>
+            <option>9th</option>
+            <option>10th</option>
+            <option>11th</option>
+            <option>12th</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <textarea id="fmsg" rows="4" placeholder="Koi sawaal? (optional)"></textarea>
+        </div>
+        <button class="submit-btn" onclick="submitForm()">Submit Enquiry →</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="logo">
+      <span class="logo-kd">KD</span>
+      <span class="logo-cls">CLASS</span>
+    </div>
+    <div class="footer-copy">© 2024 KD Class · All Rights Reserved · Built with 🔥</div>
+    <div class="footer-copy">+91 98765 43210</div>
+  </div>
+</footer>
+
+<script>
+  // Hamburger menu
+  function toggleMenu() {
+    const menu = document.getElementById('mobileMenu');
+    const ham  = document.getElementById('ham');
+    const open = menu.style.display === 'flex';
+    menu.style.display = open ? 'none' : 'flex';
+    ham.textContent = open ? '☰' : '✕';
+  }
+  function closeMenu() {
+    document.getElementById('mobileMenu').style.display = 'none';
+    document.getElementById('ham').textContent = '☰';
+  }
+
+  // Active nav on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navAs    = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 120) current = sec.getAttribute('id');
+    });
+    navAs.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+
+  // Contact form
+  function submitForm() {
+    const name  = document.getElementById('fname').value.trim();
+    const phone = document.getElementById('fphone').value.trim();
+    if (!name || !phone) { alert('Naam aur phone number zaroori hai!'); return; }
+    const msg = document.getElementById('successMsg');
+    msg.style.display = 'block';
+    document.getElementById('fname').value  = '';
+    document.getElementById('fphone').value = '';
+    document.getElementById('fclass').value = '';
+    document.getElementById('fmsg').value   = '';
+    setTimeout(() => { msg.style.display = 'none'; }, 3500);
+  }
+</script>
+</body>
+</html>
